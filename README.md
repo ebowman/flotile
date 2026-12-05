@@ -26,6 +26,10 @@ Requires macOS 14 or later.
 
 The app is Developer ID signed and notarized, so Gatekeeper opens it without warnings.
 
+## Menu bar icon not showing
+
+If FlöTile's icon is missing from the menu bar, the app is still running. Open FlöTile again (from Finder, Spotlight or Launchpad) and its Settings window appears. Use the button there to open the Menu Bar settings in System Settings, and allow FlöTile to show its icon. The Settings window also has a Quit FlöTile button. When FlöTile detects at launch that its icon is not visible, it shows a notice explaining this, which you can dismiss for good.
+
 ## Why it isn't on the Mac App Store
 
 FlöTile moves and resizes other apps' windows, which requires the Accessibility API. Sandboxed apps cannot drive other apps through Accessibility (Apple DTS confirms this in [this forum thread](https://developer.apple.com/forums/thread/805556)), and the Mac App Store requires the sandbox. So FlöTile is deliberately not sandboxed and is distributed as a notarized DMG through GitHub Releases instead.
