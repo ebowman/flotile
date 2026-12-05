@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import FloTileCore
 
 /// Builds the one-line JSON report printed by the DEBUG `--self-test-tile` mode.
 /// Pure so it can be unit tested; keys are sorted for stable output.
@@ -50,6 +51,31 @@ enum SelfTestReport {
             "third": phase(third),
             "screen": ["x": number(screen.minX), "y": number(screen.minY),
                        "w": number(screen.width), "h": number(screen.height)],
+        ]
+        return serialize(object)
+    }
+
+    /// One-line report for `--self-test-status-item`.
+    static func statusItemJSON(signals: StatusItemSignals, verdict: StatusItemVerdict,
+                               itemIsVisibleFlag: Bool) -> String {
+        let verdictName: String
+        let reason: Any
+        switch verdict {
+        case .visible:
+            verdictName = "visible"
+            reason = NSNull()
+        case .hidden(let r):
+            verdictName = "hidden"
+            reason = r.rawValue
+        }
+        let object: [String: Any] = [
+            "hasButton": signals.hasButton,
+            "windowFrame": signals.windowFrame.map { array($0) } ?? NSNull(),
+            "windowIsVisibleOnScreen": signals.windowIsVisibleOnScreen,
+            "screenFrames": signals.screenFrames.map(array),
+            "itemIsVisibleFlag": itemIsVisibleFlag,
+            "verdict": verdictName,
+            "reason": reason,
         ]
         return serialize(object)
     }

@@ -1,4 +1,5 @@
 import XCTest
+import FloTileCore
 @testable import FloTile
 
 final class SelfTestReportTests: XCTestCase {
@@ -21,6 +22,38 @@ final class SelfTestReportTests: XCTestCase {
         XCTAssertTrue(json.contains("\"w\":10.5"), json)
         XCTAssertTrue(json.contains("\"frames\":[]"), json)
         XCTAssertTrue(json.contains("\"app\":\"x.y\""), json)
+    }
+
+    private func parse(_ json: String) throws -> [String: Any] {
+        XCTAssertFalse(json.contains("\n"))
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    }
+
+    func testStatusItemJSONVisible() throws {
+        let signals = StatusItemSignals(
+            hasButton: true, windowFrame: CGRect(x: 1200, y: 875, width: 24, height: 25),
+            windowIsVisibleOnScreen: true, screenFrames: [CGRect(x: 0, y: 0, width: 1440, height: 900)])
+        let d = try parse(SelfTestReport.statusItemJSON(signals: signals, verdict: .visible, itemIsVisibleFlag: true))
+        XCTAssertEqual(d["hasButton"] as? Bool, true)
+        XCTAssertEqual(d["windowFrame"] as? [Int], [1200, 875, 24, 25])
+        XCTAssertEqual(d["windowIsVisibleOnScreen"] as? Bool, true)
+        XCTAssertEqual(d["screenFrames"] as? [[Int]], [[0, 0, 1440, 900]])
+        XCTAssertEqual(d["itemIsVisibleFlag"] as? Bool, true)
+        XCTAssertEqual(d["verdict"] as? String, "visible")
+        XCTAssertTrue(d["reason"] is NSNull)
+    }
+
+    func testStatusItemJSONHiddenNoWindow() throws {
+        let signals = StatusItemSignals(
+            hasButton: true, windowFrame: nil, windowIsVisibleOnScreen: false, screenFrames: [])
+        let d = try parse(SelfTestReport.statusItemJSON(signals: signals, verdict: .hidden(.noWindow), itemIsVisibleFlag: false))
+        XCTAssertEqual(d["hasButton"] as? Bool, true)
+        XCTAssertTrue(d["windowFrame"] is NSNull)
+        XCTAssertEqual(d["windowIsVisibleOnScreen"] as? Bool, false)
+        XCTAssertEqual((d["screenFrames"] as? [Any])?.count, 0)
+        XCTAssertEqual(d["itemIsVisibleFlag"] as? Bool, false)
+        XCTAssertEqual(d["verdict"] as? String, "hidden")
+        XCTAssertEqual(d["reason"] as? String, "noWindow")
     }
 
     func testErrorJSON() {

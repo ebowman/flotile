@@ -86,6 +86,22 @@ final class StatusItemControllerTests: XCTestCase {
         XCTAssertEqual(c.quits, 0)
     }
 
+    func testPresenceBeforeInstall() {
+        let (controller, _) = make()
+        XCTAssertFalse(controller.presenceSignals().hasButton)
+        XCTAssertEqual(controller.presenceVerdict(), .hidden(.noButton))
+        XCTAssertFalse(controller.itemIsVisibleFlag)
+    }
+
+    func testPresenceAfterInstallWithNoScreens() {
+        let (controller, _) = make()
+        XCTAssertTrue(controller.install())
+        let signals = controller.presenceSignals(screenFrames: [])
+        XCTAssertTrue(signals.hasButton)
+        let verdict = StatusItemPresence.verdict(for: signals)
+        XCTAssertTrue(verdict == .hidden(.noWindow) || verdict == .hidden(.offScreen), "\(verdict)")
+    }
+
     func testMenuItemsInvokeClosures() throws {
         let (controller, c) = make()
         let menu = controller.buildMenu()

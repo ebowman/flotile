@@ -39,6 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { Self.runCycleSelfTest() }
             return
         }
+        if CommandLine.arguments.contains("--self-test-status-item") {
+            Self.runStatusItemSelfTest()
+            return
+        }
         #endif
 
         let model = SettingsModel(loginItems: SMAppServiceLoginItem())
@@ -130,6 +134,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     #if DEBUG
+    /// `--self-test-status-item`: installs a status item, waits 2 s, prints one JSON
+    /// line of the presence signals and verdict, then exits 0. Shows no alert.
+    private static func runStatusItemSelfTest() {
+        let controller = StatusItemController(
+            onTile: { _ in }, canUndo: { false }, onUndo: {},
+            onOpenSettings: {}, onCheckForUpdates: {}, onQuit: {})
+        _ = controller.install()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            // Capturing `controller` keeps it (and its status item) alive during the wait.
+            let signals = controller.presenceSignals()
+            let line = SelfTestReport.statusItemJSON(
+                signals: signals, verdict: StatusItemPresence.verdict(for: signals),
+                itemIsVisibleFlag: controller.itemIsVisibleFlag)
+            print(line)
+            fflush(stdout)
+            exit(0)
+        }
+    }
+
     /// Bundle id the self-test must find frontmost (`--self-test-expect-bundle <id>`), if given.
     private static func expectedSelfTestBundle() -> String? {
         let args = CommandLine.arguments

@@ -34,6 +34,26 @@ final class StatusItemController: NSObject {
 
     var statusButton: NSStatusBarButton? { statusItem?.button }
 
+    /// The system's `NSStatusItem.isVisible` flag; false when not installed.
+    var itemIsVisibleFlag: Bool { statusItem?.isVisible ?? false }
+
+    /// Reads the real status item state into Core's presence signals.
+    func presenceSignals(screenFrames: [CGRect] = NSScreen.screens.map(\.frame)) -> StatusItemSignals {
+        guard let button = statusItem?.button else {
+            return StatusItemSignals(hasButton: false, windowFrame: nil,
+                                     windowIsVisibleOnScreen: false, screenFrames: screenFrames)
+        }
+        return StatusItemSignals(
+            hasButton: true,
+            windowFrame: button.window?.frame,
+            windowIsVisibleOnScreen: button.window?.occlusionState.contains(.visible) ?? false,
+            screenFrames: screenFrames)
+    }
+
+    func presenceVerdict() -> StatusItemVerdict {
+        StatusItemPresence.verdict(for: presenceSignals())
+    }
+
     /// Returns false (creating nothing) if the system gave no button.
     @discardableResult
     func install() -> Bool {

@@ -1,4 +1,4 @@
-.PHONY: build test coverage clean xcodeproj app-build app-test app-test-ci icon release-build dmg notarize release release-dry-run live-ax-test scripts-test
+.PHONY: build test coverage clean xcodeproj app-build app-test app-test-ci icon release-build dmg notarize release release-dry-run live-ax-test scripts-test status-item-diagnose
 
 build:
 	swift build
@@ -62,3 +62,12 @@ release-dry-run:
 # unless FLOTILE_LIVE_AX_TESTS=1. Not a dependency of any other target; never CI.
 live-ax-test:
 	scripts/live-ax-test.sh
+
+# LOCAL ONLY: builds the signed Debug app and prints the status-item presence JSON
+# line (DEBUG-only --self-test-status-item). Never part of CI.
+status-item-diagnose: xcodeproj
+	@mkdir -p build
+	@xcodebuild -project FloTile.xcodeproj -scheme FloTile -configuration Debug \
+		-derivedDataPath .build/xcode build >build/status-item-build.log 2>&1 \
+		|| { tail -30 build/status-item-build.log; echo "build failed" >&2; exit 1; }
+	@.build/xcode/Build/Products/Debug/FloTile.app/Contents/MacOS/FloTile --self-test-status-item
