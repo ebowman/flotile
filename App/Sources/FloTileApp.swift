@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var session: TileSession?
     private var terminationObserver: NSObjectProtocol?
     private var updateScheduler: AutomaticUpdateScheduler?
+    private var iconNoticeFlow: MenuBarIconNoticeFlow?
 
     static func main() {
         let app = NSApplication.shared
@@ -108,8 +109,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 windowSystem.forgetApplication(pid: pid)
             }
         }
-        if !controller.install() {
+        let installed = controller.install()
+        if !installed {
             Self.logger.warning("Could not install status item")
+        }
+        if AutomaticUpdateScheduler.shouldRunAutomatically(
+            arguments: CommandLine.arguments, environment: ProcessInfo.processInfo.environment) {
+            let flow = MenuBarIconNoticeFlow(openSettings: { [weak self] in self?.openSettings() })
+            iconNoticeFlow = flow
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+                guard let self, let controller = self.statusItemController else { return }
+                let verdict = controller.presenceVerdict()
+                self.menuBarIconStatus.verdict = verdict
+                if verdict.isHidden {
+                    Self.logger.warning("Menu bar icon verdict: \(String(describing: verdict), privacy: .public) (install succeeded: \(installed, privacy: .public))")
+                } else {
+                    Self.logger.info("Menu bar icon verdict: \(String(describing: verdict), privacy: .public)")
+                }
+                self.iconNoticeFlow?.handle(verdict: verdict, presentNotice: true)
+            }
         }
 
         let scheduler = AutomaticUpdateScheduler(
@@ -307,6 +325,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         Self.logger.info("Reopen requested")
+        if let controller = statusItemController {
+            menuBarIconStatus.verdict = controller.presenceVerdict()
+        }
         openSettings()
         return false
     }
