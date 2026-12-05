@@ -24,3 +24,6 @@ build/
 *.pem
 *.app
 *.xcarchive
+
+# Beads gate lock (runtime)
+.beads.gate.lock
