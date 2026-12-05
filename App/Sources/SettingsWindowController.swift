@@ -9,20 +9,40 @@ final class SettingsWindowController: NSWindowController {
 
     static var sharedWindowForTesting: NSWindow? { shared?.window }
 
-    static func showShared(model: SettingsModel) {
+    /// Closes and discards the singleton so a test can supply its own `MenuBarIconStatus`.
+    static func resetSharedForTesting() {
+        shared?.window?.close()
+        shared = nil
+    }
+
+    static func showShared(
+        model: SettingsModel,
+        iconStatus: MenuBarIconStatus,
+        onOpenMenuBarSettings: @escaping () -> Void,
+        onQuit: @escaping () -> Void
+    ) {
         let controller: SettingsWindowController
         if let existing = shared {
             controller = existing
         } else {
-            controller = SettingsWindowController(model: model)
+            controller = SettingsWindowController(
+                model: model, iconStatus: iconStatus,
+                onOpenMenuBarSettings: onOpenMenuBarSettings, onQuit: onQuit)
             shared = controller
         }
         NSApp.activate(ignoringOtherApps: true)
         controller.window?.makeKeyAndOrderFront(nil)
     }
 
-    private convenience init(model: SettingsModel) {
-        let host = NSHostingController(rootView: SettingsView(model: model))
+    private convenience init(
+        model: SettingsModel,
+        iconStatus: MenuBarIconStatus,
+        onOpenMenuBarSettings: @escaping () -> Void,
+        onQuit: @escaping () -> Void
+    ) {
+        let host = NSHostingController(rootView: SettingsView(
+            model: model, iconStatus: iconStatus,
+            onOpenMenuBarSettings: onOpenMenuBarSettings, onQuit: onQuit))
         host.sizingOptions = [.preferredContentSize]
         host.view.layoutSubtreeIfNeeded()
         let window = NSWindow(contentViewController: host)

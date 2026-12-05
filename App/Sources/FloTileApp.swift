@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItemController: StatusItemController?
     private var permissionFlow: AccessibilityPermissionFlow?
     private var settingsModel: SettingsModel?
+    private let menuBarIconStatus = MenuBarIconStatus()
     private var session: TileSession?
     private var terminationObserver: NSObjectProtocol?
     private var updateScheduler: AutomaticUpdateScheduler?
@@ -312,6 +313,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func openSettings() {
         Self.logger.info("Settings requested")
-        if let settingsModel { SettingsWindowController.showShared(model: settingsModel) }
+        guard let settingsModel else { return }
+        SettingsWindowController.showShared(
+            model: settingsModel,
+            iconStatus: menuBarIconStatus,
+            onOpenMenuBarSettings: { Self.openMenuBarSettings() },
+            onQuit: { NSApp.terminate(nil) })
+    }
+
+    static func openMenuBarSettings(opener: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+        if !opener(MenuBarIconCopy.settingsURL) {
+            logger.warning("Could not open Menu Bar settings")
+        }
     }
 }

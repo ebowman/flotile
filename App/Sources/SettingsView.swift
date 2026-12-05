@@ -3,9 +3,24 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
+    @ObservedObject var iconStatus: MenuBarIconStatus
+    let onOpenMenuBarSettings: () -> Void
+    let onQuit: () -> Void
+
+    func performOpenMenuBarSettings() { onOpenMenuBarSettings() }
+    func performQuit() { onQuit() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if iconStatus.verdict.isHidden {
+                Text(MenuBarIconCopy.noticeTitle).font(.headline)
+                Text(MenuBarIconCopy.noticeBody)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(MenuBarIconCopy.openMenuBarSettingsButton) { performOpenMenuBarSettings() }
+                Divider()
+            }
             Toggle("Open at Login", isOn: Binding(
                 get: { model.openAtLogin },
                 set: { model.setOpenAtLogin($0) }
@@ -37,6 +52,11 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let message = model.errorMessage {
                 Text(message).font(.footnote).foregroundStyle(.red)
+            }
+            Divider()
+            HStack {
+                Spacer()
+                Button("Quit FlöTile") { performQuit() }
             }
         }
         .padding(20)

@@ -7,9 +7,9 @@ import FloTileCore
 final class SettingsWindowControllerTests: XCTestCase {
     func testShowSharedReusesSingleWindowWithExpectedConfiguration() throws {
         let model = SettingsModel(loginItems: FakeLoginItemService())
-        SettingsWindowController.showShared(model: model)
+        SettingsWindowController.showShared(model: model, iconStatus: MenuBarIconStatus(), onOpenMenuBarSettings: {}, onQuit: {})
         let first = try XCTUnwrap(SettingsWindowController.sharedWindowForTesting)
-        SettingsWindowController.showShared(model: model)
+        SettingsWindowController.showShared(model: model, iconStatus: MenuBarIconStatus(), onOpenMenuBarSettings: {}, onQuit: {})
         let second = try XCTUnwrap(SettingsWindowController.sharedWindowForTesting)
         XCTAssertTrue(first === second)
         XCTAssertEqual(first.title, "FlöTile Settings")
