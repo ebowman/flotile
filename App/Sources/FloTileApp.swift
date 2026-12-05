@@ -281,6 +281,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         permissionFlow?.present()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        Self.logger.info("Reopen requested")
+        openSettings()
+        return false
+    }
+
     private func openSettings() {
         Self.logger.info("Settings requested")
         if let settingsModel { SettingsWindowController.showShared(model: settingsModel) }
