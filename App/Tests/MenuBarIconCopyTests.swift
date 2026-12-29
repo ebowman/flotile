@@ -11,6 +11,9 @@ final class MenuBarIconCopyTests: XCTestCase {
         for body in [MenuBarIconCopy.settingsNoticeBody, MenuBarIconCopy.alertNoticeBody] {
             XCTAssertFalse(body.contains("Privacy"))
             XCTAssertFalse(body.contains(">"))
+            XCTAssertTrue(body.contains("a menu bar manager such as Bartender or Dimble"))
+            XCTAssertTrue(body.contains("too full"))
+            XCTAssertFalse(body.contains("\n"))
         }
         XCTAssertFalse(MenuBarIconCopy.noticeTitle.isEmpty)
         XCTAssertFalse(MenuBarIconCopy.openMenuBarSettingsButton.isEmpty)

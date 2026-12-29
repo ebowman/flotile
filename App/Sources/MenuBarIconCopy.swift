@@ -7,6 +7,7 @@ enum MenuBarIconCopy {
     static let noticeTitle = "FlöTile's menu bar icon isn't showing"
     private static let noticeCauses = """
         macOS may be set not to allow FlöTile in the menu bar, or the menu bar may be too full to fit its icon. \
+        If macOS already allows it, a menu bar manager such as Bartender or Dimble may be hiding it. \
         FlöTile is still running.
         """
     static let settingsNoticeBody = """

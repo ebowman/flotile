@@ -40,6 +40,19 @@ final class SettingsViewLayoutTests: XCTestCase {
         XCTAssertFalse(content.subviews.isEmpty)
     }
 
+    func testSharedSettingsWindowFitsHiddenIconNotice() throws {
+        let status = MenuBarIconStatus()
+        status.verdict = .hidden(.offScreen)
+        SettingsWindowController.resetSharedForTesting()
+        defer { SettingsWindowController.resetSharedForTesting() }
+        SettingsWindowController.showShared(model: makeModel(), iconStatus: status, onOpenMenuBarSettings: {}, onQuit: {})
+        let window = try XCTUnwrap(SettingsWindowController.sharedWindowForTesting)
+        window.layoutIfNeeded()
+        let content = try XCTUnwrap(window.contentView)
+        let fitting = try XCTUnwrap(window.contentViewController).view.fittingSize.height
+        XCTAssertGreaterThanOrEqual(content.frame.height, fitting - 1, "content \(content.frame.height) vs fitting \(fitting)")
+    }
+
     private func fittingHeight(_ status: MenuBarIconStatus) -> CGFloat {
         let view = SettingsView(model: makeModel(), iconStatus: status, onOpenMenuBarSettings: {}, onQuit: {})
         let controller = NSHostingController(rootView: view)
