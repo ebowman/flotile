@@ -52,6 +52,7 @@ final class MenuBarIconNoticeFlowTests: XCTestCase {
                        [MenuBarIconCopy.openMenuBarSettingsButton, "Open FlöTile Settings", "OK"])
         XCTAssertTrue(alerts[0].showsSuppressionButton)
         XCTAssertEqual(alerts[0].messageText, MenuBarIconCopy.noticeTitle)
+        XCTAssertEqual(alerts[0].informativeText, MenuBarIconCopy.alertNoticeBody)
         XCTAssertTrue(urls.isEmpty)
         XCTAssertEqual(settingsOpens, 0)
         XCTAssertFalse(defaults.bool(forKey: StatusItemNoticePolicy.suppressedKey))

@@ -5,9 +5,15 @@ import Foundation
 /// pane titles differ across macOS versions.
 enum MenuBarIconCopy {
     static let noticeTitle = "FlöTile's menu bar icon isn't showing"
-    static let noticeBody = """
+    private static let noticeCauses = """
         macOS may be set not to allow FlöTile in the menu bar, or the menu bar may be too full to fit its icon. \
-        FlöTile is still running. Opening FlöTile again from Finder or Spotlight always brings up this Settings window.
+        FlöTile is still running.
+        """
+    static let settingsNoticeBody = """
+        \(noticeCauses) Opening FlöTile again from Finder or Spotlight always brings up this Settings window.
+        """
+    static let alertNoticeBody = """
+        \(noticeCauses) Opening FlöTile again from Finder or Spotlight always brings up FlöTile's Settings window.
         """
     static let openMenuBarSettingsButton = "Open Menu Bar Settings"
     static let settingsURLString = "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension"

@@ -14,7 +14,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             if iconStatus.verdict.isHidden {
                 Text(MenuBarIconCopy.noticeTitle).font(.headline)
-                Text(MenuBarIconCopy.noticeBody)
+                Text(MenuBarIconCopy.settingsNoticeBody)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

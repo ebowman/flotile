@@ -8,9 +8,16 @@ final class MenuBarIconCopyTests: XCTestCase {
     }
 
     func testBodyNamesNoBreadcrumb() {
-        XCTAssertFalse(MenuBarIconCopy.noticeBody.contains("Privacy"))
-        XCTAssertFalse(MenuBarIconCopy.noticeBody.contains(">"))
+        for body in [MenuBarIconCopy.settingsNoticeBody, MenuBarIconCopy.alertNoticeBody] {
+            XCTAssertFalse(body.contains("Privacy"))
+            XCTAssertFalse(body.contains(">"))
+        }
         XCTAssertFalse(MenuBarIconCopy.noticeTitle.isEmpty)
         XCTAssertFalse(MenuBarIconCopy.openMenuBarSettingsButton.isEmpty)
+    }
+
+    func testOnlySettingsBodyRefersToThisWindow() {
+        XCTAssertFalse(MenuBarIconCopy.alertNoticeBody.contains("this Settings window"))
+        XCTAssertTrue(MenuBarIconCopy.settingsNoticeBody.contains("this Settings window"))
     }
 }

@@ -33,7 +33,7 @@ final class MenuBarIconNoticeFlow {
 
         let alert = NSAlert()
         alert.messageText = MenuBarIconCopy.noticeTitle
-        alert.informativeText = MenuBarIconCopy.noticeBody
+        alert.informativeText = MenuBarIconCopy.alertNoticeBody
         alert.alertStyle = .informational
         alert.showsSuppressionButton = true
         alert.addButton(withTitle: MenuBarIconCopy.openMenuBarSettingsButton)
